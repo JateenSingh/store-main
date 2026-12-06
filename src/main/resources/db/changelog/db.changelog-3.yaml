@@ -1,0 +1,13 @@
+databaseChangeLog:
+  - changeSet:
+      id: 3-performance-indexes
+      author: developer@securitease.com
+      changes:
+        - sqlFile:
+            path: db/changelog/indexes.sql
+  - changeSet:
+      id: 4-products
+      author: developer@securitease.com
+      changes:
+        - sqlFile:
+            path: db/changelog/products.sql

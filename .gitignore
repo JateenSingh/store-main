@@ -1,0 +1,35 @@
+# Gradle
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# Java
+*.class
+*.log
+hs_err_pid*
+
+# IntelliJ IDEA
+.idea/
+*.iml
+*.ipr
+*.iws
+out/
+
+# VS Code
+.vscode/
+bin/
+
+# Eclipse
+.classpath
+.project
+.settings/
+
+# Node (utils data generator)
+node_modules/
+
+# macOS
+.DS_Store
+
+# Local environment overrides
+.env
+*.local

@@ -16,6 +16,9 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.List;
 
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -61,5 +64,39 @@ class CustomerControllerTests {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$..name").value("John Doe"));
         ;
+    }
+
+    @Test
+    void testSearchCustomersByName() throws Exception {
+        when(customerRepository.findByNameLike("%oh%")).thenReturn(List.of(customer));
+
+        mockMvc.perform(get("/customer").param("name", "OH"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].name").value("John Doe"));
+    }
+
+    @Test
+    void testSearchCustomersEscapesLikeWildcards() throws Exception {
+        when(customerRepository.findByNameLike("%a!%b!_c!!%")).thenReturn(List.of());
+
+        mockMvc.perform(get("/customer").param("name", "a%b_c!"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isEmpty());
+
+        verify(customerRepository).findByNameLike("%a!%b!_c!!%");
+    }
+
+    @Test
+    void testSearchCustomersRejectsWhitespace() throws Exception {
+        mockMvc.perform(get("/customer").param("name", "John Doe")).andExpect(status().isBadRequest());
+
+        verify(customerRepository, never()).findByNameLike(anyString());
+    }
+
+    @Test
+    void testSearchCustomersRejectsBlank() throws Exception {
+        mockMvc.perform(get("/customer").param("name", " ")).andExpect(status().isBadRequest());
+
+        verify(customerRepository, never()).findByNameLike(anyString());
     }
 }
